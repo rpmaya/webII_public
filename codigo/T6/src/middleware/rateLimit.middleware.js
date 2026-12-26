@@ -1,12 +1,23 @@
-// Almacén en memoria (usar Redis en producción)
-const requestCounts = new Map();
-
 /**
  * Limita peticiones por IP
  * @param {number} maxRequests - Máximo de peticiones
  * @param {number} windowMs - Ventana de tiempo en ms
  */
 export const rateLimit = (maxRequests = 100, windowMs = 60 * 1000) => {
+  // Almacén en memoria (usar Redis en producción)
+  // Está dentro de la función: cada limitador lleva su propia cuenta
+  const requestCounts = new Map();
+  
+  // Limpieza periódica: borra las ventanas que ya han terminado
+  setInterval(() => {
+    const now = Date.now();
+    for (const [ip, record] of requestCounts.entries()) {
+      if (now - record.startTime > windowMs) {
+        requestCounts.delete(ip);
+      }
+    }
+  }, windowMs);
+  
   return (req, res, next) => {
     const ip = req.ip || req.connection.remoteAddress;
     const now = Date.now();
@@ -37,13 +48,3 @@ export const rateLimit = (maxRequests = 100, windowMs = 60 * 1000) => {
     next();
   };
 };
-
-// Limpieza periódica
-setInterval(() => {
-  const now = Date.now();
-  for (const [ip, record] of requestCounts.entries()) {
-    if (now - record.startTime > 60 * 1000) {
-      requestCounts.delete(ip);
-    }
-  }
-}, 60 * 1000);

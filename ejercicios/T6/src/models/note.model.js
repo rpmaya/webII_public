@@ -5,7 +5,7 @@
 import mongoose from 'mongoose';
 import { softDeletePlugin } from '../plugins/softDelete.plugin.js';
 
-const COLORS = ['yellow', 'blue', 'green', 'pink', 'white'];
+export const COLORS = ['yellow', 'blue', 'green', 'pink', 'white'];
 
 const noteSchema = new mongoose.Schema({
   title: {

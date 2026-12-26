@@ -56,6 +56,8 @@ router.post('/register', validate(registerSchema), registerCtrl);
  *     responses:
  *       200:
  *         description: Login exitoso
+ *       400:
+ *         description: Error de validación
  *       401:
  *         description: Credenciales inválidas (email inexistente o contraseña incorrecta)
  */

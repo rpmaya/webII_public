@@ -5,13 +5,15 @@
   "scripts": {
     "dev": "node --watch src/app.js",
     "start": "node src/app.js",
-    "test": "node --test src/**/*.test.js",
+    "test": "node --test \"src/**/*.test.js\"",
     "lint": "eslint src/"
   },
   "dependencies": {
     "express": "^5.1.0"
   },
   "devDependencies": {
-    "eslint": "^8.55.0"
+    "@eslint/js": "^10.0.1",
+    "eslint": "^10.17.0",
+    "globals": "^17.15.1"
   }
 }

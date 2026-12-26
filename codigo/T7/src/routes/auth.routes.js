@@ -8,7 +8,12 @@ import {
 } from '../controllers/auth.controller.js';
 import authMiddleware from '../middleware/session.middleware.js';
 import { validate } from '../middleware/validate.middleware.js';
-import { validatorRegister, validatorLogin } from '../validators/auth.validator.js';
+import {
+  validatorRegister,
+  validatorLogin,
+  validatorUpdateMe,
+  validatorChangePassword
+} from '../validators/auth.validator.js';
 
 const router = Router();
 
@@ -18,7 +23,7 @@ router.post('/login', validate(validatorLogin), loginCtrl);
 
 // Rutas protegidas
 router.get('/me', authMiddleware, getMeCtrl);
-router.put('/me', authMiddleware, updateMeCtrl);
-router.put('/password', authMiddleware, changePasswordCtrl);
+router.put('/me', authMiddleware, validate(validatorUpdateMe), updateMeCtrl);
+router.put('/password', authMiddleware, validate(validatorChangePassword), changePasswordCtrl);
 
 export default router;

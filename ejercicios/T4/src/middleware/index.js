@@ -2,6 +2,8 @@
  * T4: Middleware personalizados
  */
 
+import { ZodError } from 'zod';
+
 // Colores para el log
 const colors = {
   GET: '\x1b[32m',    // Verde
@@ -72,15 +74,24 @@ export const rateLimit = (maxRequests = 100, windowMs = 60000) => {
 /**
  * Validador genérico con Zod
  */
-export const validate = (schema) => (req, res, next) => {
+export const validate = (schema) => async (req, res, next) => {
   try {
-    schema.parse({
+    // result = datos ya validados y transformados (trim, fechas, default...)
+    // y sin las claves que el schema no declara
+    const result = await schema.parseAsync({
       body: req.body,
       query: req.query,
       params: req.params
     });
+
+    if (result.body !== undefined) req.body = result.body;
+    if (result.params !== undefined) req.params = result.params;
+    // En Express 5 req.query es de solo lectura: lo validado va aparte
+    req.validated = result; // el controlador lee req.validated.query
     next();
   } catch (error) {
+    if (!(error instanceof ZodError)) return next(error);
+
     const errors = error.issues.map(e => ({
       field: e.path.join('.'),
       message: e.message

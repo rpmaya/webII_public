@@ -6,10 +6,11 @@ import { z } from 'zod';
 
 // Schema base para todo
 const todoBase = {
+  // trim primero: así el mínimo se mide sin los espacios de los extremos
   title: z.string()
+    .trim()
     .min(3, 'El título debe tener al menos 3 caracteres')
-    .max(100, 'El título no puede exceder 100 caracteres')
-    .trim(),
+    .max(100, 'El título no puede exceder 100 caracteres'),
 
   description: z.string()
     .max(500, 'La descripción no puede exceder 500 caracteres')
@@ -29,7 +30,6 @@ const todoBase = {
 
   tags: z.array(z.string().min(1).max(20))
     .max(5, 'Máximo 5 tags permitidos')
-    .default([])
 };
 
 // Schema para crear todo
@@ -39,7 +39,7 @@ export const createTodoSchema = z.object({
     description: todoBase.description,
     priority: todoBase.priority,
     dueDate: todoBase.dueDate,
-    tags: todoBase.tags
+    tags: todoBase.tags.default([])
   })
 });
 

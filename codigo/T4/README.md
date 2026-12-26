@@ -14,7 +14,7 @@ T4/
 │   ├── schemas/              # Schemas Zod
 │   └── data/                 # Datos de ejemplo
 ├── api.http
-├── .env
+├── .env.example              # Plantilla de configuración
 └── package.json
 ```
 
@@ -23,6 +23,9 @@ T4/
 ```bash
 # Instalar dependencias
 npm install
+
+# Crear tu configuración a partir de la plantilla (sin .env no arranca)
+cp .env.example .env
 
 # Desarrollo (con hot reload)
 npm run dev

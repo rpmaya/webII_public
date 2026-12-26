@@ -1,7 +1,7 @@
 import bcryptjs from 'bcryptjs';
 
 /**
- * Encripta una contraseña
+ * Calcula el hash de una contraseña
  * @param {string} clearPassword - Contraseña en texto plano
  * @returns {Promise<string>} - Hash de la contraseña
  */

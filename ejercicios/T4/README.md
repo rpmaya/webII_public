@@ -74,5 +74,6 @@ GET /api/todos?sortBy=dueDate&order=asc
 ```bash
 cd ejercicios/T4
 npm install
+cp .env.example .env
 npm run dev
 ```

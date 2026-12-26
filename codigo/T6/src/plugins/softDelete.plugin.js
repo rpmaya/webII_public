@@ -2,7 +2,8 @@
  * Plugin de Mongoose para soft delete
  * Añade campos: deleted, deletedAt, deletedBy
  * Añade métodos: softDelete(), restore()
- * Filtra automáticamente documentos eliminados
+ * Excluye los eliminados en find, findOne, findOneAndUpdate y countDocuments
+ * (aggregate, distinct y updateMany no pasan por el filtro)
  */
 export const softDeletePlugin = (schema) => {
   // Añadir campos

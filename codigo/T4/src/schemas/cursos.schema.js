@@ -7,9 +7,10 @@ import { z } from 'zod';
 const lenguajes = ['javascript', 'python', 'java', 'csharp', 'go', 'rust'];
 const niveles = ['basico', 'intermedio', 'avanzado'];
 
+// trim va antes de min: así el mínimo se mide sin los espacios de los extremos
 export const createCursoSchema = z.object({
   body: z.object({
-    titulo: z.string().min(3).max(100).trim(),
+    titulo: z.string().trim().min(3).max(100),
     lenguaje: z.enum(lenguajes),
     nivel: z.enum(niveles),
     descripcion: z.string().max(500).optional()
@@ -21,7 +22,7 @@ export const updateCursoSchema = z.object({
     id: z.string().regex(/^\d+$/, 'ID debe ser numérico')
   }),
   body: z.object({
-    titulo: z.string().min(3).max(100).trim(),
+    titulo: z.string().trim().min(3).max(100),
     lenguaje: z.enum(lenguajes),
     nivel: z.enum(niveles),
     descripcion: z.string().max(500).optional()
@@ -33,7 +34,7 @@ export const patchCursoSchema = z.object({
     id: z.string().regex(/^\d+$/, 'ID debe ser numérico')
   }),
   body: z.object({
-    titulo: z.string().min(3).max(100).trim().optional(),
+    titulo: z.string().trim().min(3).max(100).optional(),
     lenguaje: z.enum(lenguajes).optional(),
     nivel: z.enum(niveles).optional(),
     descripcion: z.string().max(500).optional()

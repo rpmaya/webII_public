@@ -73,6 +73,17 @@ describe('Tracks Endpoints', () => {
         .send({ title: 'Sin Auth', duration: 100 })
         .expect(401);
     });
+
+    it('debería rechazar un track sin título', async () => {
+      // Con token: si falla, es por la validación y no por la autenticación
+      const res = await request(app)
+        .post('/api/tracks')
+        .set('Authorization', `Bearer ${token}`)
+        .send({ duration: 180 })
+        .expect(400);
+
+      expect(res.body.details[0].field).toBe('body.title');
+    });
   });
 
   describe('GET /api/tracks/:id', () => {
@@ -89,6 +100,14 @@ describe('Tracks Endpoints', () => {
         .get('/api/tracks/65f8b3a2c9d1e20012345678')
         .expect(404);
     });
+
+    it('debería devolver 400 para un ID con formato no válido', async () => {
+      const res = await request(app)
+        .get('/api/tracks/abc')
+        .expect(400);
+
+      expect(res.body.details[0].field).toBe('params.id');
+    });
   });
 
   describe('PUT /api/tracks/:id', () => {
@@ -100,6 +119,22 @@ describe('Tracks Endpoints', () => {
         .expect(200);
 
       expect(res.body.data.title).toBe('Track Actualizado');
+    });
+
+    it('debería rechazar un título vacío', async () => {
+      await request(app)
+        .put(`/api/tracks/${trackId}`)
+        .set('Authorization', `Bearer ${token}`)
+        .send({ title: '' })
+        .expect(400);
+    });
+
+    it('debería devolver 404 al actualizar un track inexistente', async () => {
+      await request(app)
+        .put('/api/tracks/65f8b3a2c9d1e20012345678')
+        .set('Authorization', `Bearer ${token}`)
+        .send({ title: 'Nadie' })
+        .expect(404);
     });
   });
 
@@ -129,6 +164,13 @@ describe('Tracks Endpoints', () => {
       // Comprobar el efecto: el track ya no existe
       await request(app)
         .get(`/api/tracks/${id}`)
+        .expect(404);
+    });
+
+    it('debería devolver 404 al eliminar un track inexistente', async () => {
+      await request(app)
+        .delete('/api/tracks/65f8b3a2c9d1e20012345678')
+        .set('Authorization', `Bearer ${adminToken}`)
         .expect(404);
     });
   });

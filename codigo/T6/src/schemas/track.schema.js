@@ -6,9 +6,9 @@ export const createTrackSchema = z.object({
   body: z.object({
     title: z
       .string({ required_error: 'El título es requerido' })
+      .trim()
       .min(1, 'El título no puede estar vacío')
-      .max(200, 'Máximo 200 caracteres')
-      .trim(),
+      .max(200, 'Máximo 200 caracteres'),
     artist: objectIdSchema,
     duration: z
       .number({ required_error: 'La duración es requerida' })
@@ -28,7 +28,7 @@ export const createTrackSchema = z.object({
 export const updateTrackSchema = z.object({
   params: z.object({ id: objectIdSchema }),
   body: z.object({
-    title: z.string().min(1).max(200).trim().optional(),
+    title: z.string().trim().min(1).max(200).optional(),
     duration: z.number().int().min(1).max(36000).optional(),
     genres: z.array(z.string().trim()).min(1).max(5).optional(),
     collaborators: z.array(objectIdSchema).optional(),

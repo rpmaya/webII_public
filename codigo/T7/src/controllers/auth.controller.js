@@ -16,10 +16,10 @@ export const registerCtrl = async (req, res) => {
       return;
     }
     
-    // Encriptar contraseña
+    // Calcular el hash de la contraseña
     const password = await encrypt(req.body.password);
     
-    // Crear usuario solo con los campos permitidos y la password encriptada
+    // Crear usuario solo con los campos permitidos y el hash de la contraseña
     // (nunca { ...req.body }: el rol no se acepta desde el cliente)
     const { name, email, age } = req.body;
     const dataUser = await usersModel.create({ name, email, age, password });
@@ -36,7 +36,7 @@ export const registerCtrl = async (req, res) => {
     res.status(201).send(data);
   } catch (err) {
     console.log(err);
-    handleHttpError(res, 'ERROR_REGISTER_USER');
+    handleHttpError(res, 'ERROR_REGISTER_USER', 500);
   }
 };
 
@@ -70,7 +70,7 @@ export const loginCtrl = async (req, res) => {
     res.send(data);
   } catch (err) {
     console.log(err);
-    handleHttpError(res, 'ERROR_LOGIN_USER');
+    handleHttpError(res, 'ERROR_LOGIN_USER', 500);
   }
 };
 
@@ -82,7 +82,7 @@ export const getMeCtrl = async (req, res) => {
   try {
     res.send({ user: req.user });
   } catch (err) {
-    handleHttpError(res, 'ERROR_GET_ME');
+    handleHttpError(res, 'ERROR_GET_ME', 500);
   }
 };
 
@@ -102,7 +102,7 @@ export const updateMeCtrl = async (req, res) => {
     
     res.send({ user });
   } catch (err) {
-    handleHttpError(res, 'ERROR_UPDATE_ME');
+    handleHttpError(res, 'ERROR_UPDATE_ME', 500);
   }
 };
 
@@ -124,7 +124,7 @@ export const changePasswordCtrl = async (req, res) => {
       return;
     }
     
-    // Encriptar nueva contraseña
+    // Calcular el hash de la nueva contraseña
     const hashedPassword = await encrypt(newPassword);
     
     // Actualizar
@@ -132,6 +132,6 @@ export const changePasswordCtrl = async (req, res) => {
     
     res.send({ message: 'Contraseña actualizada correctamente' });
   } catch (err) {
-    handleHttpError(res, 'ERROR_CHANGE_PASSWORD');
+    handleHttpError(res, 'ERROR_CHANGE_PASSWORD', 500);
   }
 };

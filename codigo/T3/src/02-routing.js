@@ -24,7 +24,8 @@ let nextId = 4;
 function getBody(req) {
   return new Promise((resolve, reject) => {
     let body = '';
-    req.on('data', chunk => body += chunk.toString());
+    req.setEncoding('utf8'); // Que ninguna letra se parta entre dos trozos
+    req.on('data', chunk => body += chunk);
     req.on('end', () => {
       try {
         resolve(body ? JSON.parse(body) : {});
@@ -124,7 +125,7 @@ const handlers = {
       }
       
       const body = await getBody(req);
-      db.cursos[index] = { id, ...body };
+      db.cursos[index] = { ...body, id }; // El id es el de la ruta, no el del body
       sendJSON(res, 200, db.cursos[index]);
     } catch (error) {
       sendJSON(res, 400, { error: error.message });
@@ -141,7 +142,7 @@ const handlers = {
       }
       
       const body = await getBody(req);
-      db.cursos[index] = { ...db.cursos[index], ...body };
+      db.cursos[index] = { ...db.cursos[index], ...body, id };
       sendJSON(res, 200, db.cursos[index]);
     } catch (error) {
       sendJSON(res, 400, { error: error.message });
@@ -157,7 +158,7 @@ const handlers = {
     }
     
     db.cursos.splice(index, 1);
-    res.writeHead(204);
+    res.writeHead(204, { 'Access-Control-Allow-Origin': '*' });
     res.end();
   }
 };
@@ -165,7 +166,13 @@ const handlers = {
 // Servidor principal
 const server = createServer(async (req, res) => {
   const { method, url, headers } = req;
-  const parsedUrl = new URL(url, `http://${headers.host}`);
+  // Una dirección malformada (por ejemplo, //) haría que new URL lanzase y tirase el servidor
+  const base = `http://${headers.host}`;
+  if (!URL.canParse(url, base)) {
+    return sendJSON(res, 400, { error: 'URL no válida' });
+  }
+  
+  const parsedUrl = new URL(url, base);
   const path = parsedUrl.pathname;
   const query = Object.fromEntries(parsedUrl.searchParams);
   

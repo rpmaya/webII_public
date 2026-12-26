@@ -9,13 +9,27 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
 // ==================== STORAGE LOCAL ====================
 
+// La extensión la decide el tipo permitido, no el nombre que envía el cliente: un «foto.html»
+// que declare ser image/png se guardaría como .html y /uploads lo serviría como página web
+const EXTENSIONS = {
+  'image/jpeg': '.jpg',
+  'image/png': '.png',
+  'image/gif': '.gif',
+  'image/webp': '.webp',
+  'application/pdf': '.pdf',
+  'application/msword': '.doc',
+  'application/vnd.openxmlformats-officedocument.wordprocessingml.document': '.docx'
+};
+
 const localStorage = multer.diskStorage({
   destination: (req, file, cb) => {
     cb(null, path.join(__dirname, '../../uploads'));
   },
   filename: (req, file, cb) => {
+    const ext = EXTENSIONS[file.mimetype];
+    if (!ext) return cb(new Error('Tipo de archivo no permitido'));
+
     const uniqueSuffix = Date.now() + '-' + Math.round(Math.random() * 1E9);
-    const ext = path.extname(file.originalname);
     cb(null, `${file.fieldname}-${uniqueSuffix}${ext}`);
   }
 });
