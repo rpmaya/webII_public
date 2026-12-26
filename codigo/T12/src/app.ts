@@ -34,7 +34,9 @@ app.use((err: AppError, _req: Request, res: Response, _next: NextFunction) => {
 // Iniciar servidor
 const PORT: number = Number(process.env.PORT) || 3000;
 
-app.listen(PORT, () => {
+// Express 5: si el puerto está ocupado, listen() no lanza; avisa por el callback
+app.listen(PORT, (error?: Error) => {
+  if (error) throw error;
   console.log(`Servidor TypeScript en http://localhost:${PORT}`);
 });
 

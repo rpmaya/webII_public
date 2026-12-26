@@ -6,7 +6,8 @@ import bcryptjs from 'bcryptjs';
  * @returns {Promise<string>} - Hash de la contraseña
  */
 export const encrypt = async (clearPassword) => {
-  // El número "Salt" (10) añade aleatoriedad al hash
+  // 10 = "salt rounds" (factor de coste): bcrypt genera un salt aleatorio
+  // y repite el cálculo 2^10 veces. Más alto = más seguro pero más lento
   const hash = await bcryptjs.hash(clearPassword, 10);
   return hash;
 };

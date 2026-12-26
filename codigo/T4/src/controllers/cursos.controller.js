@@ -80,7 +80,9 @@ export const partialUpdate = (req, res) => {
   
   if (index === -1) throw ApiError.notFound(`Curso con ID ${id} no encontrado`);
   
-  programacion[index] = { ...programacion[index], ...req.body };
+  // req.body llega ya validado: el schema solo admite los campos editables.
+  // El id va al final para que el spread nunca pueda pisarlo.
+  programacion[index] = { ...programacion[index], ...req.body, id };
   res.json(programacion[index]);
 };
 

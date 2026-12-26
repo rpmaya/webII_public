@@ -7,8 +7,8 @@ generator client {
 
 datasource db {
   provider  = "postgresql"
-  url       = env("DATABASE_URL")
-  directUrl = env("DIRECT_URL")
+  url       = env("DATABASE_URL") // Pooler (6543): la usa la aplicación
+  directUrl = env("DIRECT_URL")   // Puerto 5432: la usan las migraciones (Prisma CLI)
 }
 
 // ==================== ENUMS ====================

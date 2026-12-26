@@ -5,7 +5,8 @@
 import { env } from './config/env.js';
 import app from './app.js';
 
-const server = app.listen(env.PORT, () => {
+const server = app.listen(env.PORT, (error) => {
+  if (error) throw error;
   console.log('\n' + '═'.repeat(50));
   console.log('   🚀 API EXPRESS 5 INICIADA');
   console.log('═'.repeat(50));

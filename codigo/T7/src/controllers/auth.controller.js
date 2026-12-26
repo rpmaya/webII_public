@@ -19,9 +19,10 @@ export const registerCtrl = async (req, res) => {
     // Encriptar contraseña
     const password = await encrypt(req.body.password);
     
-    // Crear usuario con password encriptada
-    const body = { ...req.body, password };
-    const dataUser = await usersModel.create(body);
+    // Crear usuario solo con los campos permitidos y la password encriptada
+    // (nunca { ...req.body }: el rol no se acepta desde el cliente)
+    const { name, email, age } = req.body;
+    const dataUser = await usersModel.create({ name, email, age, password });
     
     // Ocultar password en la respuesta
     dataUser.set('password', undefined, { strict: false });
@@ -50,17 +51,10 @@ export const loginCtrl = async (req, res) => {
     // Buscar usuario incluyendo el password
     const user = await usersModel.findOne({ email }).select('password name role email');
     
-    if (!user) {
-      handleHttpError(res, 'USER_NOT_EXISTS', 404);
-      return;
-    }
-    
-    // Comparar contraseñas
-    const hashPassword = user.password;
-    const check = await compare(password, hashPassword);
-    
-    if (!check) {
-      handleHttpError(res, 'INVALID_PASSWORD', 401);
+    // Misma respuesta si el email no existe o si la contraseña no coincide:
+    // así no se revela qué correos están registrados
+    if (!user || !(await compare(password, user.password))) {
+      handleHttpError(res, 'INVALID_CREDENTIALS', 401);
       return;
     }
     

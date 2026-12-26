@@ -1,7 +1,7 @@
 # Dockerfile - Ejemplo multi-stage
 
 # ==================== STAGE 1: Build ====================
-FROM node:20-alpine AS builder
+FROM node:22-alpine AS builder
 
 WORKDIR /app
 
@@ -18,7 +18,7 @@ COPY . .
 # RUN npm run lint && npm test
 
 # ==================== STAGE 2: Production ====================
-FROM node:20-alpine AS production
+FROM node:22-alpine AS production
 
 # Crear usuario no-root por seguridad
 RUN addgroup -g 1001 -S nodejs && \
@@ -30,7 +30,7 @@ WORKDIR /app
 COPY package*.json ./
 
 # Instalar solo dependencias de producción
-RUN npm ci --only=production && npm cache clean --force
+RUN npm ci --omit=dev && npm cache clean --force
 
 # Copiar código desde builder
 COPY --from=builder /app/src ./src

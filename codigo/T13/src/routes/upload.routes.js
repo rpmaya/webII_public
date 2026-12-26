@@ -52,9 +52,9 @@ router.post(
   uploadController.uploadMultiple
 );
 
-// Eliminar de Cloudinary
+// Eliminar de Cloudinary (por el id del registro, no por public_id)
 router.delete(
-  '/cloud/:publicId',
+  '/cloud/:id',
   uploadController.deleteFromCloud
 );
 

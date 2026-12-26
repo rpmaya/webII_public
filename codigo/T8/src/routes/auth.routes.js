@@ -19,29 +19,19 @@ const router = Router();
  *       content:
  *         application/json:
  *           schema:
- *             type: object
- *             required:
- *               - name
- *               - email
- *               - password
- *             properties:
- *               name:
- *                 type: string
- *                 example: Juan Pérez
- *               email:
- *                 type: string
- *                 format: email
- *                 example: juan@ejemplo.com
- *               password:
- *                 type: string
- *                 format: password
- *                 example: MiPassword123
- *               age:
- *                 type: integer
- *                 example: 25
+ *             $ref: '#/components/schemas/UserInput'
  *     responses:
  *       201:
  *         description: Usuario creado exitosamente
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: object
+ *               properties:
+ *                 token:
+ *                   type: string
+ *                 user:
+ *                   $ref: '#/components/schemas/User'
  *       400:
  *         description: Error de validación
  *       409:
@@ -67,9 +57,7 @@ router.post('/register', validate(registerSchema), registerCtrl);
  *       200:
  *         description: Login exitoso
  *       401:
- *         description: Credenciales inválidas
- *       404:
- *         description: Usuario no existe
+ *         description: Credenciales inválidas (email inexistente o contraseña incorrecta)
  */
 router.post('/login', validate(loginSchema), loginCtrl);
 

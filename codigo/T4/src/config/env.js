@@ -6,7 +6,8 @@ import { z } from 'zod';
 
 const envSchema = z.object({
   NODE_ENV: z.enum(['development', 'production', 'test']).default('development'),
-  PORT: z.string().regex(/^\d+$/).transform(Number).default('3000'),
+  // process.env.PORT llega como string: coerce lo convierte a número
+  PORT: z.coerce.number().int().positive().default(3000),
   JWT_SECRET: z.string().min(32, 'JWT_SECRET debe tener al menos 32 caracteres'),
   CORS_ORIGIN: z.string().url().optional().default('http://localhost:5173')
 });

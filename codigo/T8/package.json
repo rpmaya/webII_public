@@ -2,12 +2,12 @@
   "name": "t8-docs-testing-monitoring",
   "version": "1.0.0",
   "description": "Documentación Swagger, Testing Jest y Monitorización Slack",
-  "main": "src/app.js",
+  "main": "src/index.js",
   "type": "module",
   "scripts": {
-    "dev": "node --watch --env-file=.env src/app.js",
-    "start": "node --env-file=.env src/app.js",
-    "test": "node --experimental-vm-modules node_modules/jest/bin/jest.js --forceExit --detectOpenHandles",
+    "dev": "node --watch --env-file=.env src/index.js",
+    "start": "node --env-file=.env src/index.js",
+    "test": "node --env-file-if-exists=.env --experimental-vm-modules node_modules/jest/bin/jest.js --forceExit --detectOpenHandles",
     "test:watch": "npm test -- --watch",
     "test:coverage": "npm test -- --coverage"
   },
@@ -18,7 +18,7 @@
     "@slack/webhook": "^7.0.2",
     "bcryptjs": "^2.4.3",
     "cors": "^2.8.5",
-    "express": "^4.18.2",
+    "express": "^5.1.0",
     "jsonwebtoken": "^9.0.2",
     "mongoose": "^8.0.3",
     "morgan-body": "^2.6.9",
@@ -28,6 +28,6 @@
   },
   "devDependencies": {
     "jest": "^29.7.0",
-    "supertest": "^6.3.3"
+    "supertest": "^7.0.0"
   }
 }

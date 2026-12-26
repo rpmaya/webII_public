@@ -3,20 +3,22 @@ import { AppError } from '../utils/AppError.js';
 
 // GET /api/tracks
 export const getTracks = async (req, res) => {
-  const { page = 1, limit = 10, genre, isPublic, sortBy = 'createdAt', order = 'desc' } = req.query;
+  // Query ya validada y transformada por validate(listTracksSchema):
+  // page y limit son números (con sus defaults) e isPublic es booleano
+  const { page, limit, genre, isPublic, sortBy = 'createdAt', order } = req.validated.query;
   
   const filter = {};
   if (genre) filter.genres = { $in: [genre] };
   if (isPublic !== undefined) filter.isPublic = isPublic;
   
-  const skip = (Number(page) - 1) * Number(limit);
+  const skip = (page - 1) * limit;
   const sort = { [sortBy]: order === 'asc' ? 1 : -1 };
   
   const [tracks, total] = await Promise.all([
     Track.find(filter)
       .populate('artist', 'name email avatar')
       .skip(skip)
-      .limit(Number(limit))
+      .limit(limit)
       .sort(sort),
     Track.countDocuments(filter)
   ]);
@@ -24,10 +26,10 @@ export const getTracks = async (req, res) => {
   res.json({
     data: tracks,
     pagination: {
-      page: Number(page),
-      limit: Number(limit),
+      page,
+      limit,
       total,
-      pages: Math.ceil(total / Number(limit))
+      pages: Math.ceil(total / limit)
     }
   });
 };

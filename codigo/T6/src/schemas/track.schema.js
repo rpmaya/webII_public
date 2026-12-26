@@ -9,6 +9,7 @@ export const createTrackSchema = z.object({
       .min(1, 'El título no puede estar vacío')
       .max(200, 'Máximo 200 caracteres')
       .trim(),
+    artist: objectIdSchema,
     duration: z
       .number({ required_error: 'La duración es requerida' })
       .int('Debe ser un número entero')

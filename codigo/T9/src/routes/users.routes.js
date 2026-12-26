@@ -12,8 +12,8 @@ router.get('/:id', usersController.getUserById);
 router.post('/', usersController.createUser);
 router.post('/with-profile', usersController.createUserWithProfile);
 router.post('/with-post', usersController.createUserWithPost);
+router.put('/upsert', usersController.upsertUser); // Antes de '/:id' para que no la capture
 router.put('/:id', usersController.updateUser);
-router.put('/upsert', usersController.upsertUser);
 router.delete('/:id', usersController.deleteUser);
 
 export default router;

@@ -7,8 +7,10 @@ import {
   UserRole,
   UserStatus,
   CreateUserDTO,
-  UpdateUserDTO
+  UpdateUserDTO,
+  paginationQuerySchema
 } from '../types/index.js';
+import { validatedQuery } from '../middleware/validate.js';
 import { sendSuccess, sendCreated, sendNotFound, sendPaginated } from '../utils/response.js';
 
 // Base de datos simulada
@@ -39,8 +41,9 @@ export const getUsers = async (
   next: NextFunction
 ): Promise<void> => {
   try {
-    const page = Number(req.query.page) || 1;
-    const limit = Number(req.query.limit) || 10;
+    // En Express 5 req.query es de solo lectura: page y limit, ya convertidos a
+    // número y con sus valores por defecto, llegan en req.validated.query
+    const { page, limit } = validatedQuery(req, paginationQuerySchema);
     const skip = (page - 1) * limit;
 
     const paginatedUsers = users.slice(skip, skip + limit);

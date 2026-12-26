@@ -3,7 +3,9 @@ import { AppError } from '../utils/AppError.js';
 
 // GET /api/users
 export const getUsers = async (req, res) => {
-  const { page = 1, limit = 10, isActive, search, sortBy = 'createdAt', order = 'desc' } = req.query;
+  // Query ya validada y transformada por validate(listUsersSchema):
+  // page y limit son números (con sus defaults) e isActive es booleano
+  const { page, limit, isActive, search, sortBy = 'createdAt', order } = req.validated.query;
   
   const filter = {};
   if (isActive !== undefined) filter.isActive = isActive;
@@ -14,21 +16,21 @@ export const getUsers = async (req, res) => {
     ];
   }
   
-  const skip = (Number(page) - 1) * Number(limit);
+  const skip = (page - 1) * limit;
   const sort = { [sortBy]: order === 'asc' ? 1 : -1 };
   
   const [users, total] = await Promise.all([
-    User.find(filter).skip(skip).limit(Number(limit)).sort(sort),
+    User.find(filter).skip(skip).limit(limit).sort(sort),
     User.countDocuments(filter)
   ]);
   
   res.json({
     data: users,
     pagination: {
-      page: Number(page),
-      limit: Number(limit),
+      page,
+      limit,
       total,
-      pages: Math.ceil(total / Number(limit))
+      pages: Math.ceil(total / limit)
     }
   });
 };

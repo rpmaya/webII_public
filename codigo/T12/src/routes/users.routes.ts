@@ -7,13 +7,18 @@ import { validate, validateRequest } from '../middleware/validate.js';
 import {
   createUserSchema,
   updateUserSchema,
-  idParamSchema
+  idParamSchema,
+  paginationQuerySchema
 } from '../types/index.js';
 
 const router = Router();
 
-// GET /users
-router.get('/', usersController.getUsers);
+// GET /users?page=1&limit=10
+router.get(
+  '/',
+  validate(paginationQuerySchema, 'query'),
+  usersController.getUsers
+);
 
 // GET /users/:id
 router.get(

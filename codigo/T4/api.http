@@ -64,7 +64,7 @@ PATCH {{apiUrl}}/cursos/programacion/1
 Content-Type: application/json
 
 {
-  "vistas": 20000
+  "nivel": "avanzado"
 }
 
 ### DELETE - Eliminar curso

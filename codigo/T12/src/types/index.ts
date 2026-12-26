@@ -48,6 +48,8 @@ export type CreateUserInput = Omit<User, 'id' | 'createdAt' | 'updatedAt'>;
 export type UpdateUserInput = Partial<Pick<User, 'name' | 'role' | 'status'>>;
 
 // Usuario para respuesta API (sin datos sensibles)
+// Ojo: Omit solo cambia el tipo; no elimina el campo en ejecución.
+// La respuesta hay que construirla sin ese campo.
 export type UserResponse = Omit<User, 'updatedAt'>;
 
 // ==================== ZOD SCHEMAS ====================
@@ -69,9 +71,16 @@ export const idParamSchema = z.object({
   id: z.string().transform(Number).pipe(z.number().positive())
 });
 
+// La query llega siempre como texto: z.coerce convierte antes de validar
+export const paginationQuerySchema = z.object({
+  page: z.coerce.number().int().positive().default(1),
+  limit: z.coerce.number().int().positive().max(100).default(10)
+});
+
 // Inferir tipos desde schemas
 export type CreateUserDTO = z.infer<typeof createUserSchema>;
 export type UpdateUserDTO = z.infer<typeof updateUserSchema>;
+export type PaginationQuery = z.infer<typeof paginationQuerySchema>;
 
 // ==================== API RESPONSE ====================
 

@@ -36,7 +36,6 @@ export const patchCursoSchema = z.object({
     titulo: z.string().min(3).max(100).trim().optional(),
     lenguaje: z.enum(lenguajes).optional(),
     nivel: z.enum(niveles).optional(),
-    vistas: z.number().int().nonnegative().optional(),
     descripcion: z.string().max(500).optional()
   }).refine(data => Object.keys(data).length > 0, {
     message: 'Debe proporcionar al menos un campo'

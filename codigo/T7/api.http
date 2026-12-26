@@ -168,6 +168,15 @@ Content-Type: {{contentType}}
   "password": "PasswordIncorrecta"
 }
 
+### Email inexistente en login (401, misma respuesta que con password incorrecta)
+POST {{baseUrl}}/auth/login HTTP/1.1
+Content-Type: {{contentType}}
+
+{
+  "email": "noexiste@ejemplo.com",
+  "password": "MiPassword123"
+}
+
 ### Email duplicado en registro (409)
 POST {{baseUrl}}/auth/register HTTP/1.1
 Content-Type: {{contentType}}

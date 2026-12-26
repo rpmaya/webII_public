@@ -1,9 +1,13 @@
 import request from 'supertest';
 import app from '../src/app.js';
+import { connectTestDb, closeTestDb } from './db.js';
 
 describe('Auth Endpoints', () => {
   let token = '';
-  let userId = '';
+
+  // Base de datos de test: conectar antes y vaciar al terminar
+  beforeAll(connectTestDb);
+  afterAll(closeTestDb);
 
   const testUser = {
     name: 'Test User',
@@ -26,7 +30,6 @@ describe('Auth Endpoints', () => {
       expect(res.body.user).not.toHaveProperty('password');
 
       token = res.body.token;
-      userId = res.body.user._id;
     });
 
     it('debería rechazar email duplicado', async () => {
@@ -36,6 +39,20 @@ describe('Auth Endpoints', () => {
         .expect(409);
 
       expect(res.body.error).toBe(true);
+    });
+
+    it('debería ignorar el rol enviado en el registro', async () => {
+      const res = await request(app)
+        .post('/api/auth/register')
+        .send({
+          name: 'Quiere Ser Admin',
+          email: `admin_${Date.now()}@example.com`,
+          password: 'TestPassword123',
+          role: 'admin'
+        })
+        .expect(201);
+
+      expect(res.body.user.role).toBe('user');
     });
 
     it('debería rechazar datos inválidos', async () => {
@@ -72,14 +89,14 @@ describe('Auth Endpoints', () => {
         .expect(401);
     });
 
-    it('debería rechazar usuario inexistente', async () => {
+    it('debería rechazar usuario inexistente (misma respuesta: 401)', async () => {
       await request(app)
         .post('/api/auth/login')
         .send({
           email: 'noexiste@example.com',
           password: 'TestPassword123'
         })
-        .expect(404);
+        .expect(401);
     });
   });
 

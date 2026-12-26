@@ -65,3 +65,12 @@ DELETE {{baseUrl}}/api/cursos/3
 
 ### Ruta no existente (404)
 GET {{baseUrl}}/api/ruta-inexistente
+
+### Método no permitido (405, cabecera Allow: GET, POST)
+DELETE {{baseUrl}}/api/cursos
+
+### JSON mal formado (400)
+POST {{baseUrl}}/api/cursos
+Content-Type: application/json
+
+{"titulo": "Falta cerrar"

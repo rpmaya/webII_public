@@ -158,7 +158,8 @@ async function acumularEventos(duracionMs) {
       process.stdout.write(`\rEventos acumulados: ${eventos.length}`);
     }
   } catch (err) {
-    if (err.name !== 'TimeoutError') throw err;
+    // events.on() rechaza con AbortError; el TimeoutError de la señal va en err.cause
+    if (err.cause?.name !== 'TimeoutError') throw err;
   }
   
   clearInterval(intervalo);
@@ -186,7 +187,8 @@ console.log('\n\n=== Fin de los ejemplos de Async Iterators ===');
  * VENTAJAS DE events.on() CON ASYNC ITERATORS:
  * 
  * 1. Sintaxis limpia con for await...of
- * 2. Backpressure automático (el emisor espera al consumidor)
+ * 2. Los eventos emitidos mientras el consumidor está ocupado se encolan (no se pierden;
+ *    ojo: el emisor no espera al consumidor, no hay backpressure)
  * 3. Fácil integración con AbortController
  * 4. Manejo de errores con try/catch estándar
  * 5. Compatible con break/continue/return

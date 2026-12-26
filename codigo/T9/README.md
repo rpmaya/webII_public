@@ -25,7 +25,7 @@ T9/
 ```bash
 npm install
 cp .env.example .env
-# Configurar DATABASE_URL con tu Supabase
+# Configurar DATABASE_URL y DIRECT_URL con tu Supabase
 npx prisma migrate dev
 npm run dev
 ```

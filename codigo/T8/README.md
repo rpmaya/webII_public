@@ -59,6 +59,7 @@ npm run test:coverage
 |----------|-------------|
 | PORT | Puerto del servidor (default: 3000) |
 | DB_URI | URI de MongoDB |
+| DB_URI_TEST | URI de la base de datos de test (distinta de DB_URI; se vacía al terminar los tests) |
 | JWT_SECRET | Clave secreta para JWT |
 | JWT_EXPIRES_IN | Expiración del token (default: 2h) |
 | SLACK_WEBHOOK | URL del webhook de Slack |

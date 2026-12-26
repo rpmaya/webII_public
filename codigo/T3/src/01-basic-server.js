@@ -21,7 +21,7 @@ const server = createServer((req, res) => {
   if (method === 'GET' && path === '/') {
     res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' });
     res.end(`
-      <h1>🚀 Servidor HTTP con Node.js</h1>
+      <h1>Servidor HTTP con Node.js</h1>
       <p>Endpoints disponibles:</p>
       <ul>
         <li><a href="/health">GET /health</a> - Estado del servidor</li>
@@ -85,6 +85,6 @@ const server = createServer((req, res) => {
 });
 
 server.listen(PORT, () => {
-  console.log(`\n🚀 Servidor ejecutándose en http://localhost:${PORT}`);
-  console.log('📝 Usa Ctrl+C para detener el servidor\n');
+  console.log(`\nServidor ejecutándose en http://localhost:${PORT}`);
+  console.log('Usa Ctrl+C para detener el servidor\n');
 });

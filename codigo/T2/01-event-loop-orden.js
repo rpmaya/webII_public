@@ -32,7 +32,8 @@ queueMicrotask(() => {
   console.log('4. [MICROTASK] queueMicrotask()');
 });
 
-// 6. process.nextTick (prioridad máxima, antes de cualquier otra cola async)
+// 6. process.nextTick (cola propia de Node.js; va antes que las microtasks en CommonJS
+//    y dentro de callbacks, pero no siempre en el nivel superior de un módulo ES: ver nota final)
 process.nextTick(() => {
   console.log('2. [NEXTTICK] process.nextTick()');
 });
@@ -56,4 +57,11 @@ console.log('(Ahora se procesan las colas asíncronas...)\n');
  * 
  * NOTA: El orden entre setTimeout(0) y setImmediate puede variar
  * si se ejecutan en el contexto principal (no dentro de I/O callback)
+ *
+ * NOTA 2: Este archivo es un módulo ES ("type": "module"). El orden 2 → 3 → 4
+ * es el de CommonJS y el de cualquier callback del Event Loop (timer, I/O). En el
+ * nivel superior de un módulo ES depende de la versión de Node.js: hasta
+ * Node.js 24 lo habitual es ver 3 → 4 → 2 (las microtasks se vacían antes
+ * que la cola de nextTick); en Node.js 26 sale 2 → 3 → 4, igual que en
+ * CommonJS. No escribas código que dependa de ese orden.
  */

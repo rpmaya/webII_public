@@ -27,16 +27,26 @@ const options = {
         }
       },
       schemas: {
-        User: {
+        // Entrada: lo que envía el cliente al registrarse
+        UserInput: {
           type: 'object',
           required: ['name', 'email', 'password'],
+          properties: {
+            name: { type: 'string', example: 'Juan Pérez' },
+            email: { type: 'string', format: 'email', example: 'juan@ejemplo.com' },
+            password: { type: 'string', format: 'password', example: 'MiPassword123' },
+            age: { type: 'integer', example: 25 }
+          }
+        },
+        // Salida: el usuario que devuelve la API (nunca incluye password)
+        User: {
+          type: 'object',
           properties: {
             _id: { type: 'string', example: '65f8b3a2c9d1e20012345678' },
             name: { type: 'string', example: 'Juan Pérez' },
             email: { type: 'string', format: 'email', example: 'juan@ejemplo.com' },
-            password: { type: 'string', format: 'password', example: 'MiPassword123' },
             age: { type: 'integer', example: 25 },
-            role: { type: 'string', enum: ['user', 'admin'], default: 'user' }
+            role: { type: 'string', enum: ['user', 'admin'], example: 'user' }
           }
         },
         Track: {

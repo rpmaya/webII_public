@@ -5,14 +5,13 @@ const JWT_EXPIRES_IN = process.env.JWT_EXPIRES_IN || '2h';
 
 /**
  * Genera un token JWT
- * @param {Object} user - Usuario con _id y role
+ * @param {Object} user - Usuario (solo se firma su _id)
  * @returns {string} - Token JWT
  */
 export const tokenSign = (user) => {
   const sign = jwt.sign(
     {
-      _id: user._id,
-      role: user.role
+      _id: user._id
     },
     JWT_SECRET,
     {

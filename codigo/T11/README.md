@@ -24,14 +24,20 @@ codigo/T11/
 ## Uso con Docker
 
 ```bash
+# Generar package-lock.json (lo necesita el `npm ci` del Dockerfile)
+npm install
+
 # Construir imagen
 docker build -t mi-api .
 
-# Ejecutar contenedor
-docker run -p 3000:3000 mi-api
+# Ejecutar contenedor (en producción la app exige DATABASE_URL y JWT_SECRET)
+docker run -p 3000:3000 \
+  -e DATABASE_URL=postgresql://usuario:clave@host:5432/mydb \
+  -e JWT_SECRET=un-secreto-largo-de-al-menos-32-caracteres \
+  mi-api
 
-# Con docker-compose
-docker-compose up -d
+# Con Docker Compose
+docker compose up -d
 ```
 
 ## Conceptos demostrados

@@ -231,6 +231,17 @@ const server = createServer(async (req, res) => {
       return handlers.deleteCurso(req, res, { params: deleteParams });
     }
     
+    // 405: el path existe, pero no admite este método (la cabecera Allow dice cuáles sí)
+    const allow = path === '/' ? 'GET'
+      : path === '/api/cursos' ? 'GET, POST'
+      : matchRoute('/api/cursos/:id', path) ? 'GET, PUT, PATCH, DELETE'
+      : null;
+    
+    if (allow) {
+      res.setHeader('Allow', allow);
+      return sendJSON(res, 405, { error: `Método ${method} no permitido` });
+    }
+    
     // 404
     sendJSON(res, 404, { error: 'Ruta no encontrada' });
     

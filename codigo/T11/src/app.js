@@ -38,7 +38,9 @@ app.use((err, req, res, next) => {
 });
 
 // Iniciar servidor
-const server = app.listen(config.port, config.host, () => {
+// Express 5: si el puerto está ocupado, listen() no lanza; avisa por el callback
+const server = app.listen(config.port, config.host, (error) => {
+  if (error) throw error;
   console.log(`Servidor en http://${config.host}:${config.port}`);
   console.log(`Entorno: ${config.env}`);
 

@@ -1,8 +1,27 @@
 // src/controllers/upload.controller.js
 // Controlador de subida de archivos
 
+import { randomUUID } from 'crypto';
 import sharp from 'sharp';
 import { uploadFromBuffer, deleteImage, getTransformedUrl } from '../config/cloudinary.js';
+
+// ==================== REGISTRO DE IMÁGENES ====================
+
+// Base de datos simulada: id propio -> { publicId, url, ownerId }.
+// En una app real sería un modelo (Mongoose/Prisma) y ownerId saldría de
+// req.user (middleware auth del T7). Este ejemplo no tiene autenticación:
+// req.user no existe y las imágenes se guardan sin propietario (null).
+const images = new Map();
+
+const registerImage = (req, result) => {
+  const id = randomUUID();
+  images.set(id, {
+    publicId: result.public_id,
+    url: result.secure_url,
+    ownerId: req.user?.id ?? null
+  });
+  return id;
+};
 
 // ==================== SUBIDA LOCAL ====================
 
@@ -45,6 +64,7 @@ export const uploadToCloud = async (req, res, next) => {
     res.json({
       message: 'Imagen subida a Cloudinary',
       image: {
+        id: registerImage(req, result),
         url: result.secure_url,
         publicId: result.public_id,
         width: result.width,
@@ -66,7 +86,10 @@ export const uploadOptimized = async (req, res, next) => {
     }
 
     // Procesar con Sharp antes de subir
+    // .rotate() sin argumentos aplica la orientación EXIF (fotos de móvil):
+    // Sharp no conserva los metadatos EXIF en la salida
     const optimizedBuffer = await sharp(req.file.buffer)
+      .rotate()
       .resize(1200, 1200, {
         fit: 'inside',
         withoutEnlargement: true
@@ -85,6 +108,7 @@ export const uploadOptimized = async (req, res, next) => {
         size: req.file.size
       },
       optimized: {
+        id: registerImage(req, result),
         url: result.secure_url,
         publicId: result.public_id,
         size: result.bytes,
@@ -107,6 +131,7 @@ export const uploadWithThumbnail = async (req, res, next) => {
 
     // Crear thumbnail
     const thumbnailBuffer = await sharp(req.file.buffer)
+      .rotate()
       .resize(200, 200, { fit: 'cover' })
       .jpeg({ quality: 70 })
       .toBuffer();
@@ -126,10 +151,12 @@ export const uploadWithThumbnail = async (req, res, next) => {
     res.json({
       message: 'Imagen y thumbnail subidos',
       original: {
+        id: registerImage(req, original),
         url: original.secure_url,
         publicId: original.public_id
       },
       thumbnail: {
+        id: registerImage(req, thumbnail),
         url: thumbnail.secure_url,
         publicId: thumbnail.public_id
       }
@@ -155,6 +182,7 @@ export const uploadMultiple = async (req, res, next) => {
           public_id: `gallery-${Date.now()}-${index}`
         });
         return {
+          id: registerImage(req, result),
           url: result.secure_url,
           publicId: result.public_id
         };
@@ -173,11 +201,23 @@ export const uploadMultiple = async (req, res, next) => {
 // ==================== ELIMINAR ====================
 
 // Eliminar imagen de Cloudinary
+// La ruta recibe el id del registro, no el public_id: nunca se borra en
+// Cloudinary un public_id enviado por el cliente (podría ser de otro usuario)
 export const deleteFromCloud = async (req, res, next) => {
   try {
-    const { publicId } = req.params;
+    const image = images.get(req.params.id);
 
-    const result = await deleteImage(publicId);
+    if (!image) {
+      return res.status(404).json({ error: 'Imagen no encontrada' });
+    }
+
+    // Solo su propietario puede borrarla
+    if (image.ownerId !== (req.user?.id ?? null)) {
+      return res.status(403).json({ error: 'No puedes eliminar esta imagen' });
+    }
+
+    const result = await deleteImage(image.publicId);
+    images.delete(req.params.id);
 
     res.json({
       message: 'Imagen eliminada',

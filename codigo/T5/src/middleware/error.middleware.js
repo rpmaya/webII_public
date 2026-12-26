@@ -61,7 +61,7 @@ export const errorHandler = (err, req, res, next) => {
   
   // Error de Zod
   if (err.name === 'ZodError') {
-    const errors = err.errors.map(e => ({
+    const errors = err.issues.map(e => ({
       field: e.path.join('.'),
       message: e.message
     }));

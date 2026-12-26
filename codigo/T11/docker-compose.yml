@@ -12,6 +12,8 @@ services:
       - NODE_ENV=production
       - PORT=3000
       - DATABASE_URL=postgresql://postgres:postgres@db:5432/mydb
+      # Solo para pruebas en local: en producción la app exige JWT_SECRET (ver src/config/index.js)
+      - JWT_SECRET=dev-secret-32-characters-long!!
       - REDIS_URL=redis://redis:6379
     depends_on:
       db:

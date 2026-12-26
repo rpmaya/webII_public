@@ -8,13 +8,14 @@ Ejemplos de código TypeScript para APIs con Express.
 codigo/T12/
 ├── src/
 │   ├── types/
-│   │   └── index.ts           # Tipos e interfaces
+│   │   ├── index.ts           # Tipos e interfaces
+│   │   └── express.d.ts       # Extiende Request (req.validated)
 │   ├── controllers/
 │   │   └── users.controller.ts
 │   ├── routes/
 │   │   └── users.routes.ts
 │   ├── middleware/
-│   │   └── validate.ts        # Middleware tipado
+│   │   └── validate.ts        # Middleware tipado (la query validada va en req.validated)
 │   ├── utils/
 │   │   └── response.ts        # Helpers tipados
 │   └── app.ts

@@ -25,7 +25,9 @@ Promise.resolve().then(() => {
   console.log('3. [MICRO] Promise.resolve().then()');
 });
 
-// 5. process.nextTick - Máxima prioridad en microtasks
+// 5. process.nextTick - Cola propia de Node.js: va antes que las Promises en CommonJS
+//    y dentro de callbacks. En el nivel superior de un módulo ES (como este archivo)
+//    depende de la versión: hasta Node.js 24 lo habitual es que salga DESPUÉS de las Promises.
 process.nextTick(() => {
   console.log('2. [NEXTTICK] process.nextTick()');
 });
@@ -39,4 +41,6 @@ Promise.resolve().then(() => {
 console.log('1b. [SYNC] Fin del código síncrono');
 
 console.log('\n--- Orden esperado: ---');
-console.log('1. SYNC → 2. nextTick → 3-4. Promises → 5. setTimeout → 6. setImmediate\n');
+console.log('1. SYNC → 2. nextTick → 3-4. Promises → 5. setTimeout → 6. setImmediate');
+console.log('(Al ser un módulo ES, según la versión de Node.js verás 3-4 antes que 2; y el orden');
+console.log(' entre 5 y 6 no está garantizado en el módulo principal. Ver Tema 2.)\n');

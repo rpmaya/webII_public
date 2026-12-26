@@ -6,7 +6,8 @@ import { handleHttpError } from '../utils/handleError.js';
 // POST /api/auth/register
 export const registerCtrl = async (req, res) => {
   try {
-    const { email } = req.body;
+    // Solo los campos permitidos (nunca { ...req.body }: el rol no se acepta desde el cliente)
+    const { name, email, age } = req.body;
 
     const existingUser = await User.findOne({ email });
     if (existingUser) {
@@ -14,9 +15,8 @@ export const registerCtrl = async (req, res) => {
     }
 
     const password = await encrypt(req.body.password);
-    const body = { ...req.body, password };
 
-    const user = await User.create(body);
+    const user = await User.create({ name, email, age, password });
     user.set('password', undefined, { strict: false });
 
     const data = {
@@ -37,14 +37,10 @@ export const loginCtrl = async (req, res) => {
 
     const user = await User.findOne({ email }).select('+password');
 
-    if (!user) {
-      return handleHttpError(res, 'USER_NOT_EXISTS', 404);
-    }
-
-    const checkPassword = await compare(password, user.password);
-
-    if (!checkPassword) {
-      return handleHttpError(res, 'INVALID_PASSWORD', 401);
+    // Misma respuesta si el email no existe o si la contraseña no coincide:
+    // así no se revela qué correos están registrados
+    if (!user || !(await compare(password, user.password))) {
+      return handleHttpError(res, 'INVALID_CREDENTIALS', 401);
     }
 
     user.set('password', undefined, { strict: false });

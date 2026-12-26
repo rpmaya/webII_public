@@ -1,11 +1,16 @@
 import request from 'supertest';
 import app from '../src/app.js';
+import User from '../src/models/user.model.js';
+import { connectTestDb, closeTestDb } from './db.js';
 
 describe('Tracks Endpoints', () => {
   let token = '';
+  let adminToken = '';
   let trackId = '';
 
   beforeAll(async () => {
+    await connectTestDb();
+
     const user = {
       name: 'Track Tester',
       email: `tracks_${Date.now()}@example.com`,
@@ -17,7 +22,22 @@ describe('Tracks Endpoints', () => {
       .send(user);
 
     token = res.body.token;
+
+    // Admin: el registro nunca asigna el rol, así que se cambia directamente en la BD.
+    // El token sigue valiendo: el rol se lee de la BD en cada petición.
+    const resAdmin = await request(app)
+      .post('/api/auth/register')
+      .send({
+        name: 'Admin Tester',
+        email: `admin_${Date.now()}@example.com`,
+        password: 'TestPassword123'
+      });
+
+    await User.findByIdAndUpdate(resAdmin.body.user._id, { role: 'admin' });
+    adminToken = resAdmin.body.token;
   });
+
+  afterAll(closeTestDb);
 
   describe('GET /api/tracks', () => {
     it('debería obtener lista de tracks', async () => {
@@ -89,6 +109,27 @@ describe('Tracks Endpoints', () => {
         .delete(`/api/tracks/${trackId}`)
         .set('Authorization', `Bearer ${token}`)
         .expect(403);
+    });
+
+    it('debería eliminar un track (admin)', async () => {
+      // Este test crea su propio track: no depende de los tests anteriores
+      const created = await request(app)
+        .post('/api/tracks')
+        .set('Authorization', `Bearer ${adminToken}`)
+        .send({ title: 'Para borrar', duration: 60, genres: ['rock'] })
+        .expect(201);
+
+      const id = created.body.data._id;
+
+      await request(app)
+        .delete(`/api/tracks/${id}`)
+        .set('Authorization', `Bearer ${adminToken}`)
+        .expect(200);
+
+      // Comprobar el efecto: el track ya no existe
+      await request(app)
+        .get(`/api/tracks/${id}`)
+        .expect(404);
     });
   });
 });

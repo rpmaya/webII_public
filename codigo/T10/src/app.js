@@ -23,7 +23,8 @@ app.use(express.json());
 
 // Endpoint para obtener token de prueba
 app.post('/api/token', (req, res) => {
-  const { username } = req.body;
+  // Express 5: sin cuerpo JSON, req.body es undefined (en Express 4 era {})
+  const { username } = req.body ?? {};
   const token = generateToken(Date.now(), username || 'Usuario');
   res.json({ token });
 });

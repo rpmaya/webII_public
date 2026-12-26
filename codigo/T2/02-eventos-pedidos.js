@@ -42,39 +42,40 @@ class SistemaPedidos extends EventEmitter {
 // === EJEMPLO 1: Uso básico con .on() ===
 console.log('=== Ejemplo 1: Listeners con .on() ===\n');
 
-const sistema = new SistemaPedidos();
+const sistema1 = new SistemaPedidos();
 
 // Registrar listeners permanentes
-sistema.on('pedido-recibido', (pedido) => {
+sistema1.on('pedido-recibido', (pedido) => {
   console.log(`📦 Pedido #${pedido.id} recibido: ${pedido.cantidad}x ${pedido.producto}`);
 });
 
-sistema.on('pedido-procesado', (pedido) => {
+sistema1.on('pedido-procesado', (pedido) => {
   console.log(`✅ Pedido #${pedido.id} procesado en ${pedido.tiempoProcesamiento.toFixed(0)}ms`);
 });
 
 // Procesar algunos pedidos
-await sistema.procesarPedido('Laptop', 2);
-await sistema.procesarPedido('Monitor', 1);
+await sistema1.procesarPedido('Laptop', 2);
+await sistema1.procesarPedido('Monitor', 1);
 
 console.log('\n=== Ejemplo 2: Usando events.once() con timeout ===\n');
 
 // === EJEMPLO 2: Esperar evento con timeout usando once() ===
 const sistema2 = new SistemaPedidos();
 
-async function esperarPedidoProcesado(timeoutMs = 5000) {
+async function esperarPedidoProcesado(sistema, timeoutMs = 5000) {
   console.log(`⏳ Esperando que se procese un pedido (timeout: ${timeoutMs}ms)...`);
   
   try {
     // once() convierte el evento en una Promise
-    const [pedido] = await once(sistema2, 'pedido-procesado', {
+    const [pedido] = await once(sistema, 'pedido-procesado', {
       signal: AbortSignal.timeout(timeoutMs)
     });
     
     console.log(`🎉 Pedido procesado exitosamente:`, pedido);
     return pedido;
   } catch (err) {
-    if (err.name === 'TimeoutError') {
+    // once() rechaza siempre con AbortError; la razón de la señal (TimeoutError) va en err.cause
+    if (err.name === 'AbortError' && err.cause?.name === 'TimeoutError') {
       console.log('⏰ Timeout: El pedido tardó demasiado en procesarse');
     } else if (err.name === 'AbortError') {
       console.log('🚫 Operación cancelada');
@@ -86,7 +87,7 @@ async function esperarPedidoProcesado(timeoutMs = 5000) {
 }
 
 // Iniciar espera y procesamiento en paralelo
-const esperaPromise = esperarPedidoProcesado(5000);
+const esperaPromise = esperarPedidoProcesado(sistema2, 5000);
 sistema2.procesarPedido('Teclado', 3);
 await esperaPromise;
 
@@ -96,7 +97,7 @@ console.log('\n=== Ejemplo 3: Timeout que expira ===\n');
 const sistema3 = new SistemaPedidos();
 
 // Timeout muy corto (100ms) que expirará
-const esperaCorta = esperarPedidoProcesado.call({ sistema: sistema3 }, 100);
+esperarPedidoProcesado(sistema3, 100);
 
 // Simular procesamiento lento (modificamos el método temporalmente)
 const procesarLento = async () => {
@@ -112,7 +113,7 @@ const sistema3Listener = async () => {
     });
     console.log('Pedido recibido:', pedido);
   } catch (err) {
-    if (err.name === 'TimeoutError') {
+    if (err.name === 'AbortError' && err.cause?.name === 'TimeoutError') {
       console.log('⏰ Timeout de 100ms expirado (el pedido tardó más)');
     }
   }

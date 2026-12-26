@@ -49,7 +49,8 @@ const PORT = process.env.PORT || 3000;
 const startServer = async () => {
   try {
     await dbConnect();
-    app.listen(PORT, () => {
+    app.listen(PORT, (error) => {
+      if (error) throw error;
       console.log(`🚀 Servidor en http://localhost:${PORT}`);
       console.log(`📚 API en http://localhost:${PORT}/api`);
     });

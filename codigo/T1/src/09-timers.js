@@ -60,7 +60,7 @@ setImmediate(() => {
 });
 
 // 5. Orden de ejecución
-console.log('\n5. Orden de ejecución (sync → nextTick → immediate → timeout):');
+console.log('\n5. Orden de ejecución (sync → nextTick → timers; entre setTimeout(0) y setImmediate no está garantizado):');
 
 setTimeout(() => console.log('   3. setTimeout 0ms'), 0);
 setImmediate(() => console.log('   4. setImmediate'));
