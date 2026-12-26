@@ -1,7 +1,7 @@
 import { Router } from 'express';
 import { readdirSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
-import { dirname, join } from 'node:path';
+import { dirname } from 'node:path';
 
 const router = Router();
 const __filename = fileURLToPath(import.meta.url);
@@ -14,7 +14,8 @@ const routeFiles = readdirSync(__dirname).filter(
 
 for (const file of routeFiles) {
   const routeName = file.replace('.routes.js', '');
-  const routeModule = await import(join(__dirname, file));
+  // Ruta relativa: import() no admite una ruta absoluta de Windows (C:\...)
+  const routeModule = await import(`./${file}`);
   router.use(`/${routeName}`, routeModule.default);
   console.log(`📍 Ruta cargada: /api/${routeName}`);
 }

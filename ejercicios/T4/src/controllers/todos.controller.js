@@ -48,7 +48,7 @@ seedData();
  * GET /api/todos - Listar con filtros
  */
 export const getTodos = (req, res) => {
-  const { completed, priority, tag, search, sortBy, order } = req.query;
+  const { completed, priority, tag, search, sortBy, order } = req.validated.query;
 
   let result = Array.from(todos.values());
 

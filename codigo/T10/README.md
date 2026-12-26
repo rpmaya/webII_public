@@ -14,6 +14,8 @@ codigo/T10/
 │   │   └── room.handler.js    # Eventos de salas
 │   ├── middleware/
 │   │   └── auth.socket.js     # Autenticación WebSocket
+│   ├── utils/
+│   │   └── validated.js       # Valida los datos de cada evento
 │   └── app.js                 # Servidor Express + Socket.IO
 ├── public/
 │   └── index.html             # Cliente de ejemplo
@@ -35,3 +37,4 @@ npm run dev
 - Middleware de autenticación
 - Broadcasting
 - Acknowledgements
+- Validación de los datos de cada evento con Zod

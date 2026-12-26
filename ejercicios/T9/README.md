@@ -116,7 +116,7 @@ Review
 
 1. Ve a [supabase.com](https://supabase.com)
 2. Crea un nuevo proyecto
-3. Copia el `DATABASE_URL` de Settings → Database
+3. Pulsa el botón **Connect** del proyecto y copia el `DATABASE_URL`
 
 ### 2. Instalar dependencias
 

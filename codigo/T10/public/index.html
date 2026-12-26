@@ -101,7 +101,17 @@
       const div = document.createElement('div');
       div.className = isSystem ? 'message system' : 'message';
       const time = new Date().toLocaleTimeString();
-      div.innerHTML = `<span class="user">${user}</span> <span class="time">${time}</span><br>${text}`;
+
+      // El nombre y el texto los escriben otras personas: se añaden como texto, nunca con innerHTML
+      const userSpan = document.createElement('span');
+      userSpan.className = 'user';
+      userSpan.textContent = user;
+
+      const timeSpan = document.createElement('span');
+      timeSpan.className = 'time';
+      timeSpan.textContent = time;
+
+      div.append(userSpan, ' ', timeSpan, document.createElement('br'), text);
       messages.appendChild(div);
       messages.scrollTop = messages.scrollHeight;
     }

@@ -72,8 +72,8 @@ export const errorHandler = (err, req, res, next) => {
     });
   }
   
-  // Error genérico
-  res.status(err.status || 500).json({
+  // Error genérico (AppError y los errores de express.json() traen el código en statusCode)
+  res.status(err.statusCode || 500).json({
     error: true,
     message: err.message || 'Error interno del servidor'
   });

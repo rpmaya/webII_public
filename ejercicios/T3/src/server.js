@@ -50,8 +50,9 @@ async function parseJsonBody(req) {
   return new Promise((resolve, reject) => {
     let body = '';
 
+    req.setEncoding('utf8'); // Que ninguna letra se parta entre dos trozos
     req.on('data', chunk => {
-      body += chunk.toString();
+      body += chunk;
       // Limitar tamaño del body (protección DoS)
       if (body.length > 10000) {
         reject(new Error('Body too large'));
@@ -241,6 +242,13 @@ function handleDeleteUrl(res, code) {
 
 const server = http.createServer(async (req, res) => {
   const { method, url } = req;
+
+  // Una dirección malformada (por ejemplo, //) haría que new URL lanzase y tirase el servidor
+  if (!URL.canParse(url, BASE_URL)) {
+    sendError(res, 400, 'URL de la petición no válida');
+    return;
+  }
+
   const parsedUrl = new URL(url, BASE_URL);
   const pathname = parsedUrl.pathname;
 

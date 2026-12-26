@@ -13,7 +13,15 @@ const server = createServer((req, res) => {
   console.log(`[${new Date().toISOString()}] ${req.method} ${req.url}`);
   
   const { method, url, headers } = req;
-  const parsedUrl = new URL(url, `http://${headers.host}`);
+  // Una dirección malformada (por ejemplo, //) haría que new URL lanzase y tirase el servidor
+  const base = `http://${headers.host}`;
+  if (!URL.canParse(url, base)) {
+    res.writeHead(400, { 'Content-Type': 'application/json' });
+    res.end(JSON.stringify({ error: 'URL no válida' }));
+    return;
+  }
+  
+  const parsedUrl = new URL(url, base);
   const path = parsedUrl.pathname;
   const query = Object.fromEntries(parsedUrl.searchParams);
   

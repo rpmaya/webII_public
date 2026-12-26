@@ -7,8 +7,12 @@
     "start": "node src/app.js",
     "db:migrate": "npx prisma migrate dev",
     "db:push": "npx prisma db push",
+    "db:seed": "npx prisma db seed",
     "db:studio": "npx prisma studio",
     "db:generate": "npx prisma generate"
+  },
+  "prisma": {
+    "seed": "node prisma/seed.js"
   },
   "dependencies": {
     "@prisma/client": "^6.2.1",

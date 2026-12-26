@@ -3,7 +3,7 @@ import { objectIdSchema, emailSchema, paginationSchema } from './common.schema.j
 
 // Schema base (campos comunes)
 const userBaseSchema = z.object({
-  name: z.string().min(2, 'Mínimo 2 caracteres').max(100).trim(),
+  name: z.string().trim().min(2, 'Mínimo 2 caracteres').max(100),
   email: emailSchema,
   age: z.number().int().min(0).max(120).optional(),
   avatar: z.string().url('URL no válida').optional().nullable()

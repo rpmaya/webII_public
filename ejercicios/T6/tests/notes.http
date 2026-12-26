@@ -107,7 +107,7 @@ Content-Type: application/json
   "content": "Sin título"
 }
 
-### ID inválido (CastError)
+### ID inválido
 GET {{baseUrl}}/notes/id-no-valido
 
 ### Nota no existe
@@ -121,3 +121,28 @@ Content-Type: application/json
   "title": "Nota",
   "color": "rojo"
 }
+
+### Varios errores a la vez
+POST {{baseUrl}}/notes
+Content-Type: application/json
+
+{
+  "title": "   ",
+  "color": "rojo",
+  "pinned": "sí"
+}
+
+### Actualizar sin ningún campo
+PUT {{baseUrl}}/notes/{{noteId}}
+Content-Type: application/json
+
+{}
+
+### Búsqueda demasiado corta
+GET {{baseUrl}}/notes/search?q=a
+
+### JSON mal escrito
+POST {{baseUrl}}/notes
+Content-Type: application/json
+
+{ "title": "Nota", }

@@ -96,7 +96,11 @@ export const getUserById = async (req, res, next) => {
 // Buscar usuarios con filtros
 export const searchUsers = async (req, res, next) => {
   try {
-    const { name, role, page = 1, limit = 10 } = req.query;
+    const { name, role } = req.query;
+
+    // La query llega como texto: se convierte y se acota (?page=0 daría un skip negativo)
+    const page = Math.max(1, parseInt(req.query.page, 10) || 1);
+    const limit = Math.min(100, Math.max(1, parseInt(req.query.limit, 10) || 10));
 
     const where = {};
     if (name) where.name = { contains: name, mode: 'insensitive' };
@@ -106,7 +110,7 @@ export const searchUsers = async (req, res, next) => {
       prisma.user.findMany({
         where,
         skip: (page - 1) * limit,
-        take: parseInt(limit),
+        take: limit,
         orderBy: { name: 'asc' }
       }),
       prisma.user.count({ where })
@@ -115,8 +119,8 @@ export const searchUsers = async (req, res, next) => {
     res.json({
       data: users,
       pagination: {
-        page: parseInt(page),
-        limit: parseInt(limit),
+        page,
+        limit,
         total,
         totalPages: Math.ceil(total / limit)
       }

@@ -29,11 +29,16 @@ app.get('/', (req, res) => {
 });
 
 // Error handler
-app.use((err, req, res, next) => {
+app.use((err, req, res, _next) => {
   console.error(err);
 
-  res.status(err.status || 500).json({
-    error: config.isDev ? err.message : 'Error interno del servidor'
+  // Fuera de desarrollo se oculta el detalle de los fallos del servidor (5xx);
+  // el mensaje de un 4xx es para el cliente y tiene que llegarle
+  const status = err.statusCode || 500;
+  const ocultar = !config.isDev && status >= 500;
+
+  res.status(status).json({
+    error: ocultar ? 'Error interno del servidor' : err.message
   });
 });
 

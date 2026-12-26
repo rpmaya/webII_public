@@ -2,6 +2,7 @@ import multer from 'multer';
 import { extname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { dirname } from 'node:path';
+import { AppError } from './handleError.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = dirname(__filename);
@@ -38,7 +39,7 @@ const fileFilter = (req, file, cb) => {
   if (allowedMimeTypes.includes(file.mimetype)) {
     cb(null, true);
   } else {
-    cb(new Error(`Tipo no permitido: ${file.mimetype}`), false);
+    cb(new AppError(`Tipo no permitido: ${file.mimetype}`, 400));
   }
 };
 

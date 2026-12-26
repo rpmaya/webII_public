@@ -10,7 +10,7 @@ export const getUsers = async (req, res) => {
     const data = await usersModel.find({});
     res.send({ data });
   } catch (err) {
-    handleHttpError(res, 'ERROR_GET_USERS');
+    handleHttpError(res, 'ERROR_GET_USERS', 500);
   }
 };
 
@@ -22,12 +22,6 @@ export const changeUserRole = async (req, res) => {
   try {
     const { id } = req.params;
     const { role } = req.body;
-    
-    // Validar rol
-    if (!['user', 'admin'].includes(role)) {
-      handleHttpError(res, 'INVALID_ROLE', 400);
-      return;
-    }
     
     // No permitir que un admin se quite el rol a sí mismo
     if (id === req.user._id.toString() && role !== 'admin') {
@@ -51,6 +45,6 @@ export const changeUserRole = async (req, res) => {
       data
     });
   } catch (err) {
-    handleHttpError(res, 'ERROR_CHANGE_ROLE');
+    handleHttpError(res, 'ERROR_CHANGE_ROLE', 500);
   }
 };

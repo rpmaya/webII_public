@@ -1,5 +1,6 @@
 import request from 'supertest';
 import app from '../src/app.js';
+import User from '../src/models/user.model.js';
 import { connectTestDb, closeTestDb } from './db.js';
 
 describe('Auth Endpoints', () => {
@@ -63,6 +64,16 @@ describe('Auth Endpoints', () => {
 
       expect(res.body.error).toBe(true);
     });
+
+    it('debería responder 400 a un JSON mal formado', async () => {
+      const res = await request(app)
+        .post('/api/auth/register')
+        .set('Content-Type', 'application/json')
+        .send('{ "email": ')
+        .expect(400);
+
+      expect(res.body.error).toBe(true);
+    });
   });
 
   describe('POST /api/auth/login', () => {
@@ -121,6 +132,34 @@ describe('Auth Endpoints', () => {
         .get('/api/auth/me')
         .set('Authorization', 'Bearer token_invalido')
         .expect(401);
+    });
+
+    it('debería rechazar el token de un usuario que ya no existe', async () => {
+      const created = await request(app)
+        .post('/api/auth/register')
+        .send({
+          name: 'Se Va',
+          email: `borrado_${Date.now()}@example.com`,
+          password: 'TestPassword123'
+        })
+        .expect(201);
+
+      await User.findByIdAndDelete(created.body.user._id);
+
+      await request(app)
+        .get('/api/auth/me')
+        .set('Authorization', `Bearer ${created.body.token}`)
+        .expect(401);
+    });
+  });
+
+  describe('Rutas que no existen', () => {
+    it('debería responder 404 con el formato de error de la API', async () => {
+      const res = await request(app)
+        .get('/api/no-existe')
+        .expect(404);
+
+      expect(res.body.error).toBe(true);
     });
   });
 });

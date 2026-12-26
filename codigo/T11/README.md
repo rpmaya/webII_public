@@ -10,23 +10,32 @@ codigo/T11/
 │   ├── config/
 │   │   └── index.js           # Variables de entorno
 │   ├── routes/
-│   │   └── health.routes.js   # Health checks
+│   │   ├── health.routes.js   # Health checks
+│   │   └── health.routes.test.js
 │   └── app.js                 # Servidor Express
 ├── .github/
 │   └── workflows/
 │       └── ci.yml             # GitHub Actions
+├── eslint.config.js           # Reglas del linter
 ├── Dockerfile
 ├── docker-compose.yml
+├── nginx.conf                 # Reverse proxy (perfil `production`)
 ├── .dockerignore
+├── package-lock.json          # Lo necesita `npm ci` (Dockerfile y CI)
 └── package.json
+```
+
+## Lo mismo que ejecuta el pipeline
+
+```bash
+npm ci
+npm run lint
+npm test
 ```
 
 ## Uso con Docker
 
 ```bash
-# Generar package-lock.json (lo necesita el `npm ci` del Dockerfile)
-npm install
-
 # Construir imagen
 docker build -t mi-api .
 
@@ -38,6 +47,9 @@ docker run -p 3000:3000 \
 
 # Con Docker Compose
 docker compose up -d
+
+# Con Docker Compose y nginx delante, en http://localhost
+docker compose --profile production up -d
 ```
 
 ## Conceptos demostrados

@@ -1,12 +1,21 @@
 // src/handlers/room.handler.js
 // Manejador de eventos de salas
 
+import { z } from 'zod';
+import { validated } from '../utils/validated.js';
+
+const roomIdSchema = z.string().min(1).max(50);
+
+const joinSchema = z.object({ roomId: roomIdSchema, roomName: z.string().max(50).optional() });
+const leaveSchema = z.object({ roomId: roomIdSchema });
+const messageSchema = z.object({ roomId: roomIdSchema, text: z.string().trim().min(1).max(500) });
+
 // Almacén de salas activas
 const rooms = new Map();
 
 export const registerRoomHandlers = (io, socket) => {
   // Unirse a una sala
-  const joinRoom = (data, callback) => {
+  const joinRoom = (data, reply) => {
     const { roomId, roomName } = data;
     const username = socket.user?.username || 'Anónimo';
 
@@ -29,18 +38,16 @@ export const registerRoomHandlers = (io, socket) => {
     });
 
     // Enviar confirmación
-    if (callback) {
-      callback({
-        success: true,
-        usersCount: rooms.get(roomId).users.size
-      });
-    }
+    reply({
+      success: true,
+      usersCount: rooms.get(roomId).users.size
+    });
 
     console.log(`${username} se unió a la sala ${roomId}`);
   };
 
   // Salir de una sala
-  const leaveRoom = (data) => {
+  const leaveRoom = (data, reply) => {
     const { roomId } = data;
     const username = socket.user?.username || 'Anónimo';
 
@@ -62,12 +69,18 @@ export const registerRoomHandlers = (io, socket) => {
       roomId
     });
 
+    reply({ success: true });
     console.log(`${username} salió de la sala ${roomId}`);
   };
 
   // Enviar mensaje a una sala
-  const roomMessage = (data) => {
+  const roomMessage = (data, reply) => {
     const { roomId, text } = data;
+
+    // io.to() no comprueba si quien envía está en la sala
+    if (!socket.rooms.has(roomId)) {
+      return reply({ success: false, message: 'No estás en esa sala' });
+    }
 
     const message = {
       id: Date.now(),
@@ -79,6 +92,7 @@ export const registerRoomHandlers = (io, socket) => {
 
     // Emitir a todos en la sala (incluido el emisor)
     io.to(roomId).emit('room:message', message);
+    reply({ success: true, messageId: message.id });
   };
 
   // Obtener salas activas
@@ -89,7 +103,7 @@ export const registerRoomHandlers = (io, socket) => {
       usersCount: data.users.size
     }));
 
-    if (callback) {
+    if (typeof callback === 'function') {
       callback(roomsList);
     }
   };
@@ -103,14 +117,19 @@ export const registerRoomHandlers = (io, socket) => {
           user: socket.user?.username || 'Anónimo',
           roomId
         });
+
+        // Era el último: la sala deja de existir
+        if (data.users.size === 0) {
+          rooms.delete(roomId);
+        }
       }
     });
   };
 
   // Registrar eventos
-  socket.on('room:join', joinRoom);
-  socket.on('room:leave', leaveRoom);
-  socket.on('room:message', roomMessage);
+  socket.on('room:join', validated(joinSchema, joinRoom));
+  socket.on('room:leave', validated(leaveSchema, leaveRoom));
+  socket.on('room:message', validated(messageSchema, roomMessage));
   socket.on('room:list', getRooms);
   socket.on('disconnect', handleDisconnect);
 };

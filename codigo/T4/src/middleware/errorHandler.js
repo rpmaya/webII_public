@@ -54,6 +54,11 @@ export const errorHandler = (err, req, res, next) => {
     return res.status(400).json({ error: 'JSON inválido' });
   }
   
+  // Cuerpo por encima del límite de express.json({ limit: '10kb' })
+  if (err.type === 'entity.too.large') {
+    return res.status(413).json({ error: 'El cuerpo de la petición es demasiado grande' });
+  }
+  
   const isDev = process.env.NODE_ENV === 'development';
   
   res.status(500).json({

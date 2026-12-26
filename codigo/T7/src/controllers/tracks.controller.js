@@ -10,7 +10,7 @@ export const getTracks = async (req, res) => {
     const data = await tracksModel.find({}).populate('artist', 'name email');
     res.send({ data });
   } catch (err) {
-    handleHttpError(res, 'ERROR_GET_TRACKS');
+    handleHttpError(res, 'ERROR_GET_TRACKS', 500);
   }
 };
 
@@ -30,7 +30,7 @@ export const getTrack = async (req, res) => {
     
     res.send({ data });
   } catch (err) {
-    handleHttpError(res, 'ERROR_GET_TRACK');
+    handleHttpError(res, 'ERROR_GET_TRACK', 500);
   }
 };
 
@@ -53,7 +53,7 @@ export const createTrack = async (req, res) => {
       createdBy: req.user.name
     });
   } catch (err) {
-    handleHttpError(res, 'ERROR_CREATE_TRACK');
+    handleHttpError(res, 'ERROR_CREATE_TRACK', 500);
   }
 };
 
@@ -78,7 +78,7 @@ export const updateTrack = async (req, res) => {
     
     res.send({ data });
   } catch (err) {
-    handleHttpError(res, 'ERROR_UPDATE_TRACK');
+    handleHttpError(res, 'ERROR_UPDATE_TRACK', 500);
   }
 };
 
@@ -99,6 +99,6 @@ export const deleteTrack = async (req, res) => {
     
     res.send({ message: 'Track eliminado', id: data._id });
   } catch (err) {
-    handleHttpError(res, 'ERROR_DELETE_TRACK');
+    handleHttpError(res, 'ERROR_DELETE_TRACK', 500);
   }
 };

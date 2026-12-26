@@ -59,7 +59,7 @@ export const errorHandler = (err, req, res, next) => {
 
   // Error de Zod
   if (err.name === 'ZodError') {
-    const details = err.errors.map(e => ({
+    const details = err.issues.map(e => ({
       field: e.path.join('.'),
       message: e.message
     }));
@@ -69,6 +69,23 @@ export const errorHandler = (err, req, res, next) => {
       message: 'Error de validación',
       code: 'VALIDATION_ERROR',
       details
+    });
+  }
+
+  // Errores de express.json(): JSON mal escrito o body demasiado grande
+  if (err.type === 'entity.parse.failed') {
+    return res.status(400).json({
+      error: true,
+      message: 'El JSON enviado no es válido',
+      code: 'INVALID_JSON'
+    });
+  }
+
+  if (err.type === 'entity.too.large') {
+    return res.status(413).json({
+      error: true,
+      message: 'El cuerpo de la petición es demasiado grande',
+      code: 'BODY_TOO_LARGE'
     });
   }
 

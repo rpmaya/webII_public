@@ -13,12 +13,12 @@ export const paginationSchema = z.object({
   order: z.enum(['asc', 'desc']).default('desc')
 });
 
-// Email
+// Email (trim va antes de email: si no, un email con espacios se rechaza)
 export const emailSchema = z
   .string()
-  .email('Email no válido')
+  .trim()
   .toLowerCase()
-  .trim();
+  .email('Email no válido');
 
 // Password seguro
 export const passwordSchema = z

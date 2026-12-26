@@ -7,7 +7,9 @@ Ejemplos de código para trabajar con Supabase PostgreSQL y Prisma ORM.
 ```
 T9/
 ├── prisma/
-│   └── schema.prisma      # Schema de Prisma
+│   ├── migrations/        # Migración inicial
+│   ├── schema.prisma      # Schema de Prisma
+│   └── seed.js            # Datos de ejemplo
 ├── src/
 │   ├── config/
 │   │   └── prisma.js      # Cliente Prisma
@@ -26,7 +28,8 @@ T9/
 npm install
 cp .env.example .env
 # Configurar DATABASE_URL y DIRECT_URL con tu Supabase
-npx prisma migrate dev
+npx prisma migrate dev     # Crea las tablas a partir de prisma/migrations
+npx prisma db seed         # Carga los datos de ejemplo (se puede repetir)
 npm run dev
 ```
 

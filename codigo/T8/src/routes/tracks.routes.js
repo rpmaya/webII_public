@@ -53,6 +53,8 @@ router.get('/', getTracks);
  *     responses:
  *       200:
  *         description: Track encontrado
+ *       400:
+ *         description: ID con formato no válido
  *       404:
  *         description: Track no encontrado
  */
@@ -91,6 +93,8 @@ router.get('/:id', validate(idParamSchema), getTrack);
  *     responses:
  *       201:
  *         description: Track creado
+ *       400:
+ *         description: Error de validación
  *       401:
  *         description: No autorizado
  *       403:
@@ -135,6 +139,8 @@ router.post('/',
  *     responses:
  *       200:
  *         description: Track actualizado
+ *       400:
+ *         description: ID con formato no válido o error de validación
  *       401:
  *         description: No autorizado
  *       404:
@@ -167,6 +173,8 @@ router.put('/:id',
  *     responses:
  *       200:
  *         description: Track eliminado
+ *       400:
+ *         description: ID con formato no válido
  *       401:
  *         description: No autorizado
  *       403:

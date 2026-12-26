@@ -74,8 +74,8 @@ curl -X POST http://localhost:3000/shorten \
   -H "Content-Type: application/json" \
   -d '{"url":"https://github.com"}'
 
-# Visitar (redirige)
-curl -I http://localhost:3000/abc123
+# Visitar (redirige): -i enseña el 302 y la cabecera Location
+curl -i http://localhost:3000/abc123
 
 # Ver estadísticas
 curl http://localhost:3000/stats/abc123

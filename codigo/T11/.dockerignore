@@ -12,7 +12,7 @@ npm-debug.log
 
 # Tests
 coverage
-*.test.js
+**/*.test.js
 
 # Documentación
 README.md

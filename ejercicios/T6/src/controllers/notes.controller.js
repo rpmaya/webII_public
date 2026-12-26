@@ -36,11 +36,7 @@ export const getTrash = async (req, res) => {
  * GET /api/notes/search - Búsqueda full-text
  */
 export const searchNotes = async (req, res) => {
-  const { q } = req.query;
-
-  if (!q || q.length < 2) {
-    throw AppError.badRequest('El término de búsqueda debe tener al menos 2 caracteres');
-  }
+  const { q } = req.validated.query;
 
   const notes = await Note.find(
     { $text: { $search: q } },
@@ -71,6 +67,7 @@ export const getNote = async (req, res) => {
  * POST /api/notes
  */
 export const createNote = async (req, res) => {
+  // Validado por Zod: textos sin espacios sobrantes y sin campos desconocidos
   const { title, content, color, pinned } = req.body;
 
   const note = await Note.create({
@@ -90,6 +87,7 @@ export const createNote = async (req, res) => {
  * PUT /api/notes/:id
  */
 export const updateNote = async (req, res) => {
+  // Validado por Zod: textos sin espacios sobrantes y sin campos desconocidos
   const { title, content, color, pinned } = req.body;
 
   const note = await Note.findByIdAndUpdate(

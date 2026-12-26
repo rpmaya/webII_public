@@ -26,7 +26,7 @@ Content-Type: application/json
   "title": "Preparar presentación",
   "description": "Slides para la reunión del viernes",
   "priority": "high",
-  "dueDate": "2025-12-31T10:00:00Z",
+  "dueDate": "2030-12-31T10:00:00Z",
   "tags": ["trabajo", "urgente"]
 }
 

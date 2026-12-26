@@ -17,9 +17,6 @@ const randomDelay = (min, max) => {
   return new Promise(resolve => setTimeout(resolve, ms));
 };
 
-// Utilidad para generar IDs
-const generateId = () => `ORD-${Date.now().toString(36).toUpperCase()}`;
-
 /**
  * Clase PizzaShop - Gestiona pedidos de pizza
  */
@@ -27,6 +24,7 @@ class PizzaShop extends EventEmitter {
   constructor(options = {}) {
     super();
     this.orders = new Map();
+    this.lastOrder = 0; // Contador para los IDs: con la hora, dos pedidos simultáneos compartirían ID
     this.stats = {
       received: 0,
       completed: 0,
@@ -45,11 +43,19 @@ class PizzaShop extends EventEmitter {
   }
 
   /**
+   * Siguiente ID de pedido: ORD-001, ORD-002...
+   */
+  nextId() {
+    this.lastOrder++;
+    return `ORD-${String(this.lastOrder).padStart(3, '0')}`;
+  }
+
+  /**
    * Crea un nuevo pedido
    */
   async order(pizza, customer, priority = 'normal') {
     const order = {
-      id: generateId(),
+      id: this.nextId(),
       pizza,
       customer,
       priority,

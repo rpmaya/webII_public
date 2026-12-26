@@ -43,6 +43,30 @@ Tu empresa tiene una app de notas y los usuarios se quejan de que "borran sin qu
 | DELETE | /api/notes/:id/permanent | Hard delete |
 | DELETE | /api/notes/trash/empty | Vaciar papelera |
 
+### Validación con Zod
+
+Un middleware `validate(schema)` comprueba la petición antes de llegar al controlador:
+
+- **Crear**: `title` es obligatorio (de 1 a 100 caracteres, sin contar los espacios de los extremos). `content` (máximo 5000 caracteres), `color` (uno de la lista) y `pinned` son opcionales.
+- **Actualizar**: los mismos campos, todos opcionales, pero hay que enviar al menos uno.
+- **`:id`**: debe tener la forma de un ObjectId.
+- **Mensajes de error** claros y en español.
+
+Si algo falla, responde 400 con todos los errores:
+
+```json
+{
+  "error": true,
+  "message": "Error de validación",
+  "code": "VALIDATION_ERROR",
+  "details": [
+    { "field": "body.title", "message": "El título no puede estar vacío" }
+  ]
+}
+```
+
+Las validaciones del modelo de Mongoose se mantienen como segunda barrera.
+
 ### Clase AppError
 
 Implementar clase de error personalizada con factory methods:
@@ -57,12 +81,14 @@ Debe capturar:
 - Errores de Zod
 - Errores de CastError (ID inválido)
 - AppError personalizados
+- JSON mal escrito y body demasiado grande
 
 ## 🎯 Criterios de éxito
 
 - [ ] Soft delete funcionando
 - [ ] GET /notes excluye eliminadas
 - [ ] Restaurar funciona
+- [ ] Validación con Zod en crear, actualizar y `:id`
 - [ ] AppError con factory methods
 - [ ] Error handler centralizado
 
