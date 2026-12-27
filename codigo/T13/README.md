@@ -18,6 +18,7 @@ codigo/T13/
 │   │   └── upload.js          # Middleware de validación
 │   └── app.js
 ├── uploads/                    # Almacenamiento local temporal
+├── .env.example
 └── package.json
 ```
 
@@ -25,12 +26,16 @@ codigo/T13/
 
 ```bash
 npm install
+cp .env.example .env
 npm run dev
 ```
 
 ## Variables de entorno
 
+Van en el `.env`, que cargan `npm run dev` y `npm start`. La subida local (`/api/upload/local`) funciona sin cambiarlas; las demás rutas necesitan tus credenciales de Cloudinary.
+
 ```env
+PORT=3000
 CLOUDINARY_CLOUD_NAME=tu-cloud
 CLOUDINARY_API_KEY=tu-api-key
 CLOUDINARY_API_SECRET=tu-api-secret
