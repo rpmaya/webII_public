@@ -77,7 +77,7 @@ npm install -D typescript @types/node @types/express tsx
 }
 ```
 
-> En `ejercicios/T12` ya tienes un `package.json`, un `tsconfig.json`, un `.env.example` y los dos primeros archivos de tipos. Si trabajas ahí en lugar de crear una carpeta nueva, empieza por `npm install` y cambia los scripts por estos.
+> En `ejercicios/T12` ya tienes un `package.json`, un `tsconfig.json`, un `.env.example` y los dos primeros archivos de tipos. Si trabajas ahí en lugar de crear una carpeta nueva, empieza por `npm install` y crea el `.env` con `cp .env.example .env`.
 
 ### 1.5 Variables de entorno
 
