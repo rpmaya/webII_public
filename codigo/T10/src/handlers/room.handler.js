@@ -19,6 +19,12 @@ export const registerRoomHandlers = (io, socket) => {
     const { roomId, roomName } = data;
     const username = socket.user?.username || 'Anónimo';
 
+    // Cada socket tiene una sala con su propio id, por la que recibe los mensajes privados:
+    // quien entrase en la de otro los leería
+    if (socket.nsp.sockets.has(roomId)) {
+      return reply({ success: false, message: 'Nombre de sala no válido' });
+    }
+
     // Unirse a la sala
     socket.join(roomId);
 
