@@ -1,0 +1,5 @@
+node_modules/
+.env
+
+# Imágenes de la subida local: la carpeta la crea app.js al arrancar
+uploads/
